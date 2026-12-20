@@ -15,6 +15,7 @@ def main() -> None:
     parser.add_argument("--sides", type=int, default=6, help="Number of sides per die")
     parser.add_argument("--count", type=int, default=1, help="Number of dice to roll")
     parser.add_argument("--seed", type=int, help="Random seed for repeatable rolls")
+    parser.add_argument("--modifier", type=int, default=0, help="Value to add to the total")
     args = parser.parse_args()
 
     if args.sides < 2:
@@ -32,6 +33,10 @@ def main() -> None:
         print(f"You rolled: {', '.join(map(str, rolls))}.")
         print(f"Total: {sum(rolls)}")
         print(f"Lowest: {min(rolls)}, Highest: {max(rolls)}")
+
+    if args.modifier:
+        print(f"Modifier: {args.modifier:+d}")
+        print(f"Adjusted total: {sum(rolls) + args.modifier}")
 
 
 if __name__ == "__main__":
