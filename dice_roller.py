@@ -14,12 +14,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sides", type=int, default=6, help="Number of sides per die")
     parser.add_argument("--count", type=int, default=1, help="Number of dice to roll")
+    parser.add_argument("--seed", type=int, help="Random seed for repeatable rolls")
     args = parser.parse_args()
 
     if args.sides < 2:
         parser.error("--sides must be at least 2")
     if args.count < 1:
         parser.error("--count must be at least 1")
+
+    if args.seed is not None:
+        random.seed(args.seed)
 
     rolls = [roll_die(args.sides) for _ in range(args.count)]
     if args.count == 1:
