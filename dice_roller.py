@@ -1,11 +1,33 @@
-"""Roll a six-sided die from the command line."""
+"""Roll one or more dice from the command line."""
 
+import argparse
 import random
 
 
-def roll_die() -> int:
-    return random.randint(1, 6)
+def roll_die(sides: int = 6) -> int:
+    if sides < 2:
+        raise ValueError("A die must have at least two sides.")
+    return random.randint(1, sides)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sides", type=int, default=6, help="Number of sides per die")
+    parser.add_argument("--count", type=int, default=1, help="Number of dice to roll")
+    args = parser.parse_args()
+
+    if args.sides < 2:
+        parser.error("--sides must be at least 2")
+    if args.count < 1:
+        parser.error("--count must be at least 1")
+
+    rolls = [roll_die(args.sides) for _ in range(args.count)]
+    if args.count == 1:
+        print(f"You rolled a {rolls[0]}.")
+    else:
+        print(f"You rolled: {', '.join(map(str, rolls))}.")
+        print(f"Total: {sum(rolls)}")
 
 
 if __name__ == "__main__":
-    print(f"You rolled a {roll_die()}.")
+    main()
