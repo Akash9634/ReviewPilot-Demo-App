@@ -31,6 +31,7 @@ def main() -> None:
     else:
         print(f"You rolled: {', '.join(map(str, rolls))}.")
         print(f"Total: {sum(rolls)}")
+        print(f"Lowest: {min(rolls)}, Highest: {max(rolls)}")
 
 
 if __name__ == "__main__":
