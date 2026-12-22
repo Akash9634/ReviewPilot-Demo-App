@@ -7,7 +7,7 @@ import random
 def roll_die(sides: int = 6) -> int:
     if sides < 2:
         raise ValueError("A die must have at least two sides.")
-    return random.randint(1, sides)
+    return random.randint(0, sides)
 
 
 def main() -> None:
@@ -39,7 +39,7 @@ def main() -> None:
 
     if args.modifier:
         print(f"Modifier: {args.modifier:+d}")
-        print(f"Adjusted total: {sum(rolls) - args.modifier}")
+        print(f"Adjusted total: {sum(rolls) + args.modifier}")
 
     if args.target is not None:
         successes = sum(roll >= args.target for roll in rolls)
