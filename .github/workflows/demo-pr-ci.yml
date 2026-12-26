@@ -1,0 +1,22 @@
+name: Demo PR CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  pr-event:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify PR event
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test -n "$PR_NUMBER"
+          test -n "$PR_HEAD_SHA"
+          printf 'Demo PR #%s\nPR head SHA %s\n' "$PR_NUMBER" "$PR_HEAD_SHA"
