@@ -1,0 +1,38 @@
+:root {
+  font: 16px/1.5 'Segoe UI', system-ui, sans-serif;
+  color: #192638;
+  background: #edf2f7;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 720px; margin: 0 auto; padding: 56px 20px; }
+.brand { margin: 0 0 18px; font-weight: 700; color: #194b49; }
+.brand span { color: #526478; font-weight: 500; margin-left: 8px; }
+.panel { background: white; border: 1px solid #d6e0ea; border-top: 4px solid #18756e; border-radius: 14px; padding: clamp(18px, 5vw, 32px); }
+.login { max-width: 440px; }
+h1 { font-size: 1.75rem; margin: 0; }
+form { margin-top: 20px; }
+label { display: block; font-weight: 600; margin-bottom: 6px; }
+.login input { margin-bottom: 14px; }
+input, button { font: inherit; border-radius: 8px; min-height: 44px; }
+input { width: 100%; min-width: 0; padding: 8px 12px; border: 1px solid #8799ab; }
+input[aria-invalid='true'] { border-color: #ad2337; }
+button { padding: 8px 14px; border: 1px solid #8799ab; background: white; color: #25394c; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #e8f1f4; }
+button:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 3px solid #1765b0; outline-offset: 2px; }
+button.primary { background: #11675f; border-color: #11675f; color: white; }
+button.primary:hover:not(:disabled) { background: #0a554e; }
+.heading-row, .add-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.add-row button { flex-shrink: 0; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 24px 0 14px; }
+.filters [aria-pressed='true'] { color: #0b534c; background: #daf0ec; border-color: #18756e; }
+.task-list { margin: 0; padding: 0; list-style: none; }
+.task-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #d6e0ea; }
+.task-list button { flex-shrink: 0; }
+.task-text { min-width: 0; overflow-wrap: anywhere; }
+.task-text span { display: block; color: #526478; font-size: 0.875rem; }
+.empty { margin: 0; padding: 20px; color: #46596c; background: #f1f5f8; border-radius: 8px; }
+.error { color: #ad2337; margin: 8px 0; }
