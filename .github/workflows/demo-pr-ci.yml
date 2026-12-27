@@ -1,0 +1,91 @@
+name: Demo PR CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-event:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DEMO_USERNAME: ci-demo-user
+      DEMO_PASSWORD: ci-only-demo-password
+    steps:
+      - name: Verify PR event
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test -n "$PR_NUMBER"
+          test -n "$PR_HEAD_SHA"
+          printf 'Demo PR #%s\nPR head SHA %s\n' "$PR_NUMBER" "$PR_HEAD_SHA"
+
+      - name: Check out PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Verify checked-out commit
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          checked_out_sha="$(git rev-parse HEAD)"
+          printf 'Expected PR head SHA: %s\nChecked-out SHA: %s\n' "$PR_HEAD_SHA" "$checked_out_sha"
+          test "$checked_out_sha" = "$PR_HEAD_SHA"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements-test.txt
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install Chromium and system dependencies
+        run: python -m playwright install --with-deps chromium
+
+      - name: Start demo services
+        run: |
+          mkdir -p artifacts/services
+          nohup python -m uvicorn backend.main:app --host 127.0.0.1 --port 8001 \
+            > artifacts/services/api.log 2>&1 < /dev/null &
+          nohup npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173 \
+            > artifacts/services/frontend.log 2>&1 < /dev/null &
+
+      - name: Verify demo services
+        run: |
+          deadline=$((SECONDS + 30))
+          until curl --fail --silent --max-time 2 http://127.0.0.1:8001/health > /dev/null &&
+                curl --fail --silent --max-time 2 http://127.0.0.1:5173/ > /dev/null; do
+            if (( SECONDS >= deadline )); then
+              printf 'Demo services did not become ready.\n'
+              cat artifacts/services/api.log artifacts/services/frontend.log
+              exit 1
+            fi
+            sleep 1
+          done
+          printf 'Demo API and frontend are ready.\n'
+
+      - name: Run demo API tests
+        run: python -m pytest -q tests/test_tasks_api.py --junitxml=artifacts/api-junit.xml
+
+      - name: Run demo Playwright tests
+        run: >-
+          python -m pytest -q tests/test_tasks_ui.py --browser chromium
+          --junitxml=artifacts/ui-junit.xml --output=artifacts/playwright
+          --screenshot=only-on-failure --tracing=retain-on-failure
