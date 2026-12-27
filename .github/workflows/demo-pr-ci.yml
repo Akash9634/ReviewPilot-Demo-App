@@ -80,3 +80,6 @@ jobs:
             sleep 1
           done
           printf 'Demo API and frontend are ready.\n'
+
+      - name: Run demo API tests
+        run: python -m pytest -q tests/test_tasks_api.py --junitxml=artifacts/api-junit.xml
