@@ -12,6 +12,9 @@ jobs:
   pr-event:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      DEMO_USERNAME: ci-demo-user
+      DEMO_PASSWORD: ci-only-demo-password
     steps:
       - name: Verify PR event
         env:
@@ -55,3 +58,25 @@ jobs:
 
       - name: Install Chromium and system dependencies
         run: python -m playwright install --with-deps chromium
+
+      - name: Start demo services
+        run: |
+          mkdir -p artifacts/services
+          nohup python -m uvicorn backend.main:app --host 127.0.0.1 --port 8001 \
+            > artifacts/services/api.log 2>&1 < /dev/null &
+          nohup npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173 \
+            > artifacts/services/frontend.log 2>&1 < /dev/null &
+
+      - name: Verify demo services
+        run: |
+          deadline=$((SECONDS + 30))
+          until curl --fail --silent --max-time 2 http://127.0.0.1:8001/health > /dev/null &&
+                curl --fail --silent --max-time 2 http://127.0.0.1:5173/ > /dev/null; do
+            if (( SECONDS >= deadline )); then
+              printf 'Demo services did not become ready.\n'
+              cat artifacts/services/api.log artifacts/services/frontend.log
+              exit 1
+            fi
+            sleep 1
+          done
+          printf 'Demo API and frontend are ready.\n'
