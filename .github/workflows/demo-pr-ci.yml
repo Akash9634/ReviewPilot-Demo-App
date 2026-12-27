@@ -5,7 +5,8 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened]
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   pr-event:
@@ -20,3 +21,17 @@ jobs:
           test -n "$PR_NUMBER"
           test -n "$PR_HEAD_SHA"
           printf 'Demo PR #%s\nPR head SHA %s\n' "$PR_NUMBER" "$PR_HEAD_SHA"
+
+      - name: Check out PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Verify checked-out commit
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          checked_out_sha="$(git rev-parse HEAD)"
+          printf 'Expected PR head SHA: %s\nChecked-out SHA: %s\n' "$PR_HEAD_SHA" "$checked_out_sha"
+          test "$checked_out_sha" = "$PR_HEAD_SHA"
